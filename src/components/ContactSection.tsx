@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { TdcLogo } from './TdcLogo';
+import { buildWhatsAppInquiryUrl } from '../utils/whatsapp';
 
 interface ContactSectionProps {
   preselectedSubject?: string;
@@ -36,15 +37,33 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedSubje
 
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedWhatsAppUrl, setSubmittedWhatsAppUrl] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    // Simulate high-grade immediate confirmation
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitted(true);
-    }, 700);
+
+    const requestType =
+      formType === 'consultation'
+        ? 'Executive Consultation'
+        : formType === 'proposal'
+        ? 'Corporate Proposal'
+        : 'Keynote / Speaking';
+    const whatsappUrl = buildWhatsAppInquiryUrl(requestType, [
+      { label: 'Name', value: formData.name },
+      { label: 'Work email', value: formData.email },
+      { label: 'Phone / WhatsApp', value: formData.phone },
+      { label: 'Organisation', value: formData.organisation },
+      { label: 'Role', value: formData.role },
+      { label: 'Workforce size', value: formData.workforceSize },
+      { label: 'Focus area', value: formData.serviceInterest },
+      { label: 'Current challenge', value: formData.message },
+    ]);
+
+    setSubmittedWhatsAppUrl(whatsappUrl);
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    setIsSubmitting(false);
+    setSubmitted(true);
   };
 
   const servicesList = [
@@ -284,6 +303,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedSubje
                   >
                     Submit Another Inquiry
                   </button>
+                  {submittedWhatsAppUrl && (
+                    <a
+                      href={submittedWhatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-700 hover:underline"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      Open WhatsApp inquiry
+                    </a>
+                  )}
                 </div>
               </div>
             ) : (

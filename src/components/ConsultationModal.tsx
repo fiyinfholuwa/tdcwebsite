@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Send, CheckCircle2, MessageCircle, Phone, Mail } from 'lucide-react';
+import { buildWhatsAppInquiryUrl } from '../utils/whatsapp';
 
 interface ConsultationModalProps {
   isOpen: boolean;
@@ -28,6 +29,7 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
 
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submittedWhatsAppUrl, setSubmittedWhatsAppUrl] = useState('');
 
   useEffect(() => {
     if (initialService) {
@@ -54,10 +56,27 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
-      setSubmitted(true);
-    }, 600);
+
+    const requestType =
+      activeTab === 'consultation'
+        ? 'Executive Consultation'
+        : activeTab === 'proposal'
+        ? 'Corporate Proposal'
+        : 'Keynote / Speaking';
+    const whatsappUrl = buildWhatsAppInquiryUrl(requestType, [
+      { label: 'Name', value: formData.name },
+      { label: 'Corporate email', value: formData.email },
+      { label: 'Phone / WhatsApp', value: formData.phone },
+      { label: 'Organisation', value: formData.organisation },
+      { label: 'Role', value: formData.role },
+      { label: 'Area of interest', value: formData.service },
+      { label: 'Requirements', value: formData.details },
+    ]);
+
+    setSubmittedWhatsAppUrl(whatsappUrl);
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    setSubmitting(false);
+    setSubmitted(true);
   };
 
   const services = [
@@ -101,15 +120,13 @@ export const ConsultationModal: React.FC<ConsultationModalProps> = ({
             </div>
             <div className="pt-4 flex flex-col gap-2">
               <a
-                href={`https://wa.me/2347055778282?text=Hello%20Dr.%20Alfred,%20I%20just%20submitted%20an%20inquiry%20for%20${encodeURIComponent(
-                  formData.organisation || 'our company'
-                )}%20regarding%20${encodeURIComponent(formData.service)}.`}
+                href={submittedWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                Follow up immediately via WhatsApp
+                Open WhatsApp inquiry
               </a>
               <button
                 onClick={() => {
